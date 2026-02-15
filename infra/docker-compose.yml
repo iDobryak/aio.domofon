@@ -1,0 +1,64 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: domofon
+      POSTGRES_USER: domofon
+      POSTGRES_PASSWORD: domofon
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  mqtt:
+    build:
+      context: ./mosquitto
+    volumes:
+      - mosqdata:/mosquitto/data
+    ports:
+      - "1883:1883"
+
+  backend:
+    build:
+      context: ../backend
+    environment:
+      DATABASE_URL: postgresql+asyncpg://domofon:domofon@postgres:5432/domofon
+      MQTT_URL: mqtt://mqtt:1883
+      MQTT_USERNAME: "backend"
+      MQTT_PASSWORD: "backendpass"
+      JWT_SECRET: "change-me"
+      JWT_ISSUER: "domofon"
+      ADMIN_USER: "admin"
+      ADMIN_PASS: "admin"
+    depends_on:
+      - postgres
+      - mqtt
+    ports:
+      - "8000:8000"
+
+  web:
+    build:
+      context: ../web
+    environment:
+      VITE_API_BASE: "http://localhost:8000"
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+  panel_agent_sim:
+    build:
+      context: ../panel-agent
+    environment:
+      PANEL_ID: "entrance-1"
+      MQTT_HOST: "mqtt"
+      MQTT_PORT: "1883"
+      MQTT_USERNAME: "panel"
+      MQTT_PASSWORD: "panelpass"
+      DOOR_IO: "stub"
+    depends_on:
+      - mqtt
+
+volumes:
+  pgdata:
+  mosqdata:

@@ -1,0 +1,15 @@
+# Panel permissions
+user panel
+topic readwrite domofon/panels/%u/#
+# But panel_id is not username. We'll allow all panels for 'panel' user:
+topic readwrite domofon/panels/+/state
+topic readwrite domofon/panels/+/events
+topic read domofon/panels/+/cmd/unlock
+topic write domofon/panels/+/cmd/unlock/ack
+
+# Backend permissions
+user backend
+topic read domofon/panels/+/state
+topic read domofon/panels/+/events
+topic read domofon/panels/+/cmd/unlock/ack
+topic write domofon/panels/+/cmd/unlock
